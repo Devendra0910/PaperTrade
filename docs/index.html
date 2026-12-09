@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PaperTrade — Guess the Chart</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="brand-icon">
+        <span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span>
+      </div>
+      <div class="brand-text">
+        <h1>PaperTrade</h1>
+        <div class="subtitle">Guess the Chart</div>
+      </div>
+    </div>
+    <button id="new-game-btn" class="icon-btn" title="New game">⟳</button>
+  </header>
+
+  <!-- SCREEN 1: analyze history, pick a strategy -->
+  <section id="screen-choose" class="screen" hidden>
+    <p class="screen-sub">A mystery stock's past year is below. Pick a strategy — we'll instantly run it on the hidden next year.</p>
+
+    <div class="chart-card panel">
+      <canvas id="chart-choose" height="300"></canvas>
+      <div class="timeframe-row">
+        <button class="tf-btn" disabled>1D</button>
+        <button class="tf-btn" disabled>1W</button>
+        <button class="tf-btn" disabled>1M</button>
+        <button class="tf-btn" disabled>3M</button>
+        <button class="tf-btn" disabled>6M</button>
+        <button class="tf-btn active" disabled>1Y</button>
+      </div>
+    </div>
+
+    <div class="goal-card panel">
+      <div class="info-icon icon-gold">🎯</div>
+      <div>
+        <strong>Your Goal</strong>
+        <div class="muted">Beat Buy &amp; Hold return for this stock. Starting cash: <span id="start-cash">—</span></div>
+        <div class="muted">Every trade costs 20 bps (0.20%) in slippage &amp; fees.</div>
+      </div>
+    </div>
+
+    <div class="strategy-picker panel">
+      <label class="picker-label" for="strategy-select">Strategy</label>
+      <select id="strategy-select"></select>
+      <p id="strategy-description" class="muted"></p>
+      <div id="strategy-params" class="strategy-params"></div>
+    </div>
+
+    <div class="backtest-stats panel">
+      <h3>Backtest — last 1 year</h3>
+      <div class="stats-grid">
+        <div class="stat-cell center"><div id="bt-return" class="value">—</div><span class="label">Return</span></div>
+        <div class="stat-cell center"><div id="bt-vol" class="value">—</div><span class="label">Volatility</span></div>
+        <div class="stat-cell center"><div id="bt-dd" class="value">—</div><span class="label">Max Drawdown</span></div>
+        <div class="stat-cell center"><div id="bt-sharpe" class="value">—</div><span class="label">Sharpe</span></div>
+        <div class="stat-cell center"><div id="bt-trades" class="value">—</div><span class="label">Trades</span></div>
+        <div class="stat-cell center"><div id="bt-winrate" class="value">—</div><span class="label">Win Rate</span></div>
+      </div>
+    </div>
+
+    <button id="run-strategy-btn" class="btn btn-primary btn-xl">
+      <span class="btn-icon">▶</span> Run Strategy
+    </button>
+  </section>
+
+  <!-- SCREEN 2: instant result -->
+  <section id="screen-result" class="screen" hidden>
+    <div class="banner-complete">
+      <span class="banner-icon">✓</span> Round Complete
+    </div>
+
+    <div class="chart-card panel">
+      <canvas id="chart-result" height="300"></canvas>
+      <div class="timeframe-row">
+        <button class="tf-btn" disabled>1D</button>
+        <button class="tf-btn" disabled>1W</button>
+        <button class="tf-btn" disabled>1M</button>
+        <button class="tf-btn" disabled>3M</button>
+        <button class="tf-btn" disabled>6M</button>
+        <button class="tf-btn active" disabled>1Y</button>
+      </div>
+    </div>
+
+    <div class="stock-card panel">
+      <div class="stock-logo" id="r-logo">—</div>
+      <div class="stock-meta">
+        <div id="r-symbol" class="stock-symbol">—</div>
+        <div id="r-company" class="stock-company muted">—</div>
+        <div class="stock-dates muted">
+          <span id="r-dates">—</span> <span class="sep">·</span> <span>1 Year</span>
+        </div>
+      </div>
+      <div id="r-sector" class="sector-badge">—</div>
+    </div>
+
+    <div class="strategy-used panel">
+      <span class="label">Your Strategy</span>
+      <span id="r-strategy" class="value">—</span>
+    </div>
+
+    <div id="r-pnl-banner" class="pnl-banner panel">
+      <span class="label">Your P&amp;L</span>
+      <span id="r-pnl" class="value big">—</span>
+    </div>
+
+    <p id="r-verdict" class="verdict muted"></p>
+
+    <div class="percentile-card panel">
+      <div class="percentile-row">
+        <span class="label">Vs. 10,000 random strategies</span>
+        <span id="r-percentile" class="value">—</span>
+      </div>
+      <div class="progress-track"><div id="r-percentile-fill" class="progress-fill"></div></div>
+    </div>
+
+    <div class="leaderboard-panel panel">
+      <h3>Forward test — next 1 year, all strategies</h3>
+      <div id="result-leaderboard" class="leaderboard"></div>
+    </div>
+
+    <div class="stat-row panel four-col">
+      <div class="stat-cell center">
+        <div id="r-trades" class="value">—</div>
+        <span class="label">Trades</span>
+      </div>
+      <div class="stat-cell center">
+        <div id="r-buys" class="value green">—</div>
+        <span class="label">Buys</span>
+      </div>
+      <div class="stat-cell center">
+        <div id="r-sells" class="value red">—</div>
+        <span class="label">Sells</span>
+      </div>
+      <div class="stat-cell center">
+        <div id="r-winrate" class="value gold">—</div>
+        <span class="label">Win Rate</span>
+      </div>
+    </div>
+
+    <button id="play-again-btn" class="btn btn-primary btn-xl">
+      <span class="btn-icon">▶</span> Play Again
+    </button>
+  </section>
+</div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
