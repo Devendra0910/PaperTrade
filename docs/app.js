@@ -8,6 +8,7 @@ const HISTORY_MAX = 200;
 
 const screenChoose = document.getElementById("screen-choose");
 const screenResult = document.getElementById("screen-result");
+const screenProfile = document.getElementById("screen-profile");
 const strategySelect = document.getElementById("strategy-select");
 const strategyDescription = document.getElementById("strategy-description");
 const strategyParams = document.getElementById("strategy-params");
@@ -15,11 +16,17 @@ const strategyParams = document.getElementById("strategy-params");
 const newGameBtn = document.getElementById("new-game-btn");
 const playAgainBtn = document.getElementById("play-again-btn");
 const runStrategyBtn = document.getElementById("run-strategy-btn");
+const profileBtn = document.getElementById("profile-btn");
+const profileBackBtn = document.getElementById("profile-back-btn");
 const resetStatsBtn = document.getElementById("reset-stats-btn");
+
+let activeScreen = "choose"; // "choose" | "result" — which screen Back returns to from Profile
 
 newGameBtn.addEventListener("click", newGame);
 playAgainBtn.addEventListener("click", newGame);
 runStrategyBtn.addEventListener("click", runSelectedStrategy);
+profileBtn.addEventListener("click", showProfile);
+profileBackBtn.addEventListener("click", hideProfile);
 resetStatsBtn.addEventListener("click", resetStats);
 strategySelect.addEventListener("change", () => {
   renderParamInputs(currentStrategy());
@@ -52,10 +59,23 @@ function recordRound(reveal) {
 function resetStats() {
   if (!confirm("Clear your saved stats and round history? This can't be undone.")) return;
   localStorage.removeItem(HISTORY_KEY);
-  renderStatsPanel();
+  renderProfile();
 }
 
-function renderStatsPanel() {
+function showProfile() {
+  screenChoose.hidden = true;
+  screenResult.hidden = true;
+  screenProfile.hidden = false;
+  renderProfile();
+}
+
+function hideProfile() {
+  screenProfile.hidden = true;
+  screenChoose.hidden = activeScreen !== "choose";
+  screenResult.hidden = activeScreen !== "result";
+}
+
+function renderProfile() {
   const history = loadHistory();
   const games = history.length;
 
@@ -63,35 +83,42 @@ function renderStatsPanel() {
   const gamesEl = document.getElementById("hist-games");
   const returnEl = document.getElementById("hist-avgreturn");
   const winrateEl = document.getElementById("hist-winrate");
-  const details = document.getElementById("history-details");
-  const list = document.getElementById("history-list");
+  const bestEl = document.getElementById("hist-best");
+  const worstEl = document.getElementById("hist-worst");
+  const list = document.getElementById("profile-history-list");
+  const empty = document.getElementById("profile-empty");
 
   if (games === 0) {
     scoreEl.textContent = "—";
     gamesEl.textContent = "0";
     returnEl.textContent = "—";
     winrateEl.textContent = "—";
-    details.hidden = true;
+    bestEl.textContent = "—";
+    worstEl.textContent = "—";
     list.innerHTML = "";
+    empty.hidden = false;
     return;
   }
 
   const avgPercentile = history.reduce((a, r) => a + r.percentile, 0) / games;
   const avgReturn = history.reduce((a, r) => a + r.pnl_pct, 0) / games;
   const wins = history.filter((r) => r.pnl_pct > r.buy_hold_pnl_pct).length;
+  const best = history.reduce((a, r) => (r.pnl_pct > a.pnl_pct ? r : a));
+  const worst = history.reduce((a, r) => (r.pnl_pct < a.pnl_pct ? r : a));
 
   scoreEl.textContent = avgPercentile.toFixed(1);
   gamesEl.textContent = games;
   returnEl.textContent = `${avgReturn >= 0 ? "+" : ""}${avgReturn.toFixed(1)}%`;
   returnEl.className = "value " + (avgReturn >= 0 ? "green" : "red");
   winrateEl.textContent = `${((wins / games) * 100).toFixed(0)}%`;
+  bestEl.textContent = `${best.symbol} ${best.pnl_pct >= 0 ? "+" : ""}${best.pnl_pct}%`;
+  worstEl.textContent = `${worst.symbol} ${worst.pnl_pct >= 0 ? "+" : ""}${worst.pnl_pct}%`;
 
-  details.hidden = false;
+  empty.hidden = true;
   list.innerHTML = "";
   history
     .slice()
     .reverse()
-    .slice(0, 10)
     .forEach((r) => {
       const row = document.createElement("div");
       row.className = "leaderboard-row";
@@ -130,6 +157,7 @@ async function loadManifest() {
 async function newGame() {
   screenResult.hidden = true;
   screenChoose.hidden = true;
+  screenProfile.hidden = true;
 
   await loadManifest();
   const entry = manifest[Math.floor(Math.random() * manifest.length)];
@@ -183,12 +211,12 @@ async function runSelectedStrategy() {
 }
 
 function renderChoose() {
+  activeScreen = "choose";
   screenChoose.hidden = false;
   screenResult.hidden = true;
 
   document.getElementById("start-cash").textContent = fmtMoney(Engine.STARTING_CASH);
   drawChart(document.getElementById("chart-choose"), session.lookback, [], []);
-  renderStatsPanel();
 
   strategies = Object.entries(Engine.STRATEGIES).map(([key, v]) => ({
     key,
@@ -242,6 +270,7 @@ function refreshBacktestStats() {
 }
 
 function renderResult(reveal) {
+  activeScreen = "result";
   screenChoose.hidden = true;
   screenResult.hidden = false;
 

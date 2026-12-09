@@ -18,7 +18,10 @@
         <div class="subtitle">Guess the Chart</div>
       </div>
     </div>
-    <button id="new-game-btn" class="icon-btn" title="New game">⟳</button>
+    <div class="header-actions">
+      <button id="profile-btn" class="icon-btn" title="Your profile">👤</button>
+      <button id="new-game-btn" class="icon-btn" title="New game">⟳</button>
+    </div>
   </header>
 
   <!-- SCREEN 1: analyze history, pick a strategy -->
@@ -44,23 +47,6 @@
         <div class="muted">Beat Buy &amp; Hold return for this stock. Starting cash: <span id="start-cash">—</span></div>
         <div class="muted">Every trade costs 20 bps (0.20%) in slippage &amp; fees.</div>
       </div>
-    </div>
-
-    <div class="stats-panel panel">
-      <div class="stats-panel-header">
-        <h3>Your Stats</h3>
-        <button id="reset-stats-btn" class="link-btn">Reset</button>
-      </div>
-      <div class="stats-grid">
-        <div class="stat-cell center"><div id="hist-score" class="value gold">—</div><span class="label">Skill Score</span></div>
-        <div class="stat-cell center"><div id="hist-games" class="value">—</div><span class="label">Rounds Played</span></div>
-        <div class="stat-cell center"><div id="hist-avgreturn" class="value">—</div><span class="label">Avg Return</span></div>
-        <div class="stat-cell center"><div id="hist-winrate" class="value">—</div><span class="label">Beat Buy&amp;Hold</span></div>
-      </div>
-      <details id="history-details">
-        <summary>Recent rounds</summary>
-        <div id="history-list" class="leaderboard"></div>
-      </details>
     </div>
 
     <div class="strategy-picker panel">
@@ -164,6 +150,32 @@
     <button id="play-again-btn" class="btn btn-primary btn-xl">
       <span class="btn-icon">▶</span> Play Again
     </button>
+  </section>
+
+  <!-- SCREEN 3: profile -->
+  <section id="screen-profile" class="screen" hidden>
+    <div class="profile-header">
+      <button id="profile-back-btn" class="link-btn">← Back</button>
+      <button id="reset-stats-btn" class="link-btn">Reset stats</button>
+    </div>
+
+    <div class="stats-panel panel">
+      <h3>Your Stats</h3>
+      <div class="stats-grid">
+        <div class="stat-cell center"><div id="hist-score" class="value gold">—</div><span class="label">Skill Score</span></div>
+        <div class="stat-cell center"><div id="hist-games" class="value">—</div><span class="label">Rounds Played</span></div>
+        <div class="stat-cell center"><div id="hist-avgreturn" class="value">—</div><span class="label">Avg Return</span></div>
+        <div class="stat-cell center"><div id="hist-winrate" class="value">—</div><span class="label">Beat Buy&amp;Hold</span></div>
+        <div class="stat-cell center"><div id="hist-best" class="value green">—</div><span class="label">Best Round</span></div>
+        <div class="stat-cell center"><div id="hist-worst" class="value red">—</div><span class="label">Worst Round</span></div>
+      </div>
+    </div>
+
+    <div class="leaderboard-panel panel">
+      <h3>All Rounds</h3>
+      <div id="profile-history-list" class="leaderboard"></div>
+      <p id="profile-empty" class="muted" hidden>No rounds played yet — go play one!</p>
+    </div>
   </section>
 </div>
 <script src="engine.js"></script>
