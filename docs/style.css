@@ -297,6 +297,45 @@ header {
   margin-left: 0;
 }
 
+.stats-panel { padding: 14px 16px; }
+.stats-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.stats-panel-header h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 0;
+}
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+#history-details {
+  margin-top: 12px;
+  font-size: 13px;
+}
+#history-details summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+#history-list { margin-top: 8px; }
+.history-row-date {
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 6px;
+}
+
 .strategy-used {
   display: flex;
   justify-content: space-between;

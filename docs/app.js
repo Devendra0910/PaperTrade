@@ -3,6 +3,9 @@ let session = null; // { symbol, company_name, sector, lookback, forward }
 let strategies = [];
 let backtestDebounceTimer = null;
 
+const HISTORY_KEY = "papertrade_history_v1";
+const HISTORY_MAX = 200;
+
 const screenChoose = document.getElementById("screen-choose");
 const screenResult = document.getElementById("screen-result");
 const strategySelect = document.getElementById("strategy-select");
@@ -12,14 +15,94 @@ const strategyParams = document.getElementById("strategy-params");
 const newGameBtn = document.getElementById("new-game-btn");
 const playAgainBtn = document.getElementById("play-again-btn");
 const runStrategyBtn = document.getElementById("run-strategy-btn");
+const resetStatsBtn = document.getElementById("reset-stats-btn");
 
 newGameBtn.addEventListener("click", newGame);
 playAgainBtn.addEventListener("click", newGame);
 runStrategyBtn.addEventListener("click", runSelectedStrategy);
+resetStatsBtn.addEventListener("click", resetStats);
 strategySelect.addEventListener("change", () => {
   renderParamInputs(currentStrategy());
   refreshBacktestStats();
 });
+
+function loadHistory() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(HISTORY_KEY));
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+}
+
+function recordRound(reveal) {
+  const history = loadHistory();
+  history.push({
+    ts: Date.now(),
+    symbol: reveal.symbol,
+    company_name: reveal.company_name,
+    strategy_name: reveal.strategy_name,
+    pnl_pct: reveal.pnl_pct,
+    buy_hold_pnl_pct: reveal.buy_hold_pnl_pct,
+    percentile: reveal.percentile,
+  });
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(-HISTORY_MAX)));
+}
+
+function resetStats() {
+  if (!confirm("Clear your saved stats and round history? This can't be undone.")) return;
+  localStorage.removeItem(HISTORY_KEY);
+  renderStatsPanel();
+}
+
+function renderStatsPanel() {
+  const history = loadHistory();
+  const games = history.length;
+
+  const scoreEl = document.getElementById("hist-score");
+  const gamesEl = document.getElementById("hist-games");
+  const returnEl = document.getElementById("hist-avgreturn");
+  const winrateEl = document.getElementById("hist-winrate");
+  const details = document.getElementById("history-details");
+  const list = document.getElementById("history-list");
+
+  if (games === 0) {
+    scoreEl.textContent = "—";
+    gamesEl.textContent = "0";
+    returnEl.textContent = "—";
+    winrateEl.textContent = "—";
+    details.hidden = true;
+    list.innerHTML = "";
+    return;
+  }
+
+  const avgPercentile = history.reduce((a, r) => a + r.percentile, 0) / games;
+  const avgReturn = history.reduce((a, r) => a + r.pnl_pct, 0) / games;
+  const wins = history.filter((r) => r.pnl_pct > r.buy_hold_pnl_pct).length;
+
+  scoreEl.textContent = avgPercentile.toFixed(1);
+  gamesEl.textContent = games;
+  returnEl.textContent = `${avgReturn >= 0 ? "+" : ""}${avgReturn.toFixed(1)}%`;
+  returnEl.className = "value " + (avgReturn >= 0 ? "green" : "red");
+  winrateEl.textContent = `${((wins / games) * 100).toFixed(0)}%`;
+
+  details.hidden = false;
+  list.innerHTML = "";
+  history
+    .slice()
+    .reverse()
+    .slice(0, 10)
+    .forEach((r) => {
+      const row = document.createElement("div");
+      row.className = "leaderboard-row";
+      const date = new Date(r.ts).toLocaleDateString();
+      row.innerHTML = `
+        <span class="lb-name">${r.symbol} · ${r.strategy_name}<span class="history-row-date">${date}</span></span>
+        <span class="${r.pnl_pct >= 0 ? "green" : "red"}">${r.pnl_pct >= 0 ? "+" : ""}${r.pnl_pct}%</span>
+      `;
+      list.appendChild(row);
+    });
+}
 
 function fmtMoney(v) {
   return "₹" + Number(v).toLocaleString("en-IN", { maximumFractionDigits: 0 });
@@ -95,6 +178,7 @@ async function runSelectedStrategy() {
 
   runStrategyBtn.disabled = false;
   runStrategyBtn.innerHTML = originalLabel;
+  recordRound(reveal);
   renderResult(reveal);
 }
 
@@ -104,6 +188,7 @@ function renderChoose() {
 
   document.getElementById("start-cash").textContent = fmtMoney(Engine.STARTING_CASH);
   drawChart(document.getElementById("chart-choose"), session.lookback, [], []);
+  renderStatsPanel();
 
   strategies = Object.entries(Engine.STRATEGIES).map(([key, v]) => ({
     key,

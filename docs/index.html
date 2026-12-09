@@ -46,6 +46,23 @@
       </div>
     </div>
 
+    <div class="stats-panel panel">
+      <div class="stats-panel-header">
+        <h3>Your Stats</h3>
+        <button id="reset-stats-btn" class="link-btn">Reset</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-cell center"><div id="hist-score" class="value gold">—</div><span class="label">Skill Score</span></div>
+        <div class="stat-cell center"><div id="hist-games" class="value">—</div><span class="label">Rounds Played</span></div>
+        <div class="stat-cell center"><div id="hist-avgreturn" class="value">—</div><span class="label">Avg Return</span></div>
+        <div class="stat-cell center"><div id="hist-winrate" class="value">—</div><span class="label">Beat Buy&amp;Hold</span></div>
+      </div>
+      <details id="history-details">
+        <summary>Recent rounds</summary>
+        <div id="history-list" class="leaderboard"></div>
+      </details>
+    </div>
+
     <div class="strategy-picker panel">
       <label class="picker-label" for="strategy-select">Strategy</label>
       <select id="strategy-select"></select>
